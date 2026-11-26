@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>页内探查 · 房态表引擎</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="logo">▤</span>
+    <div>
+      <h1>页内探查</h1>
+      <p class="sub">按页存储 · 多版本并发 · 二级索引 · 在线整理</p>
+    </div>
+  </div>
+  <div class="controls">
+    <label>表
+      <select id="table">
+        <option value="hot">reservations（高频改）</option>
+        <option value="cold">catalog（几乎不改）</option>
+      </select>
+    </label>
+    <label>预留
+      <select id="fill">
+        <option value="70">30%</option>
+        <option value="55">45%</option>
+        <option value="85">15%</option>
+        <option value="40">60%</option>
+      </select>
+    </label>
+    <button id="compact" title="立即整理候选页">立即整理</button>
+    <span id="tick" class="tick">—</span>
+  </div>
+</header>
+
+<section class="cards" id="cards"></section>
+
+<main>
+  <section class="panel wide">
+    <h2>页面空间 <span class="hint" id="pagehint"></span></h2>
+    <div class="legend">
+      <span class="sw live"></span>当前行
+      <span class="sw dead"></span>可回收（旧版本）
+      <span class="sw free"></span>页内预留
+      <span class="sw spare"></span>未分配
+      <span class="sw vis"></span>整页可见 → 扫描免逐行判断
+    </div>
+    <div class="pages" id="pages"></div>
+  </section>
+
+  <section class="panel">
+    <h2>页内布局 <span class="hint" id="detailhint">点击上方页面查看</span></h2>
+    <div id="pagedetail" class="detail"></div>
+  </section>
+
+  <section class="panel">
+    <h2>行的版本链</h2>
+    <div class="rowform">
+      <input id="pk" type="number" value="1" min="1" placeholder="主键">
+      <button id="loadchain">查看</button>
+      <span class="hint" id="chainhint"></span>
+    </div>
+    <div id="chain" class="chain"></div>
+    <h3>版本链最长的行</h3>
+    <div id="longchains" class="longchains"></div>
+  </section>
+
+  <section class="panel wide">
+    <h2>索引大小随时间 <span class="hint">引擎 vs 每次更新都加条目的普通做法</span></h2>
+    <div id="growth" class="chart"></div>
+    <div id="growthlegend" class="chartlegend"></div>
+  </section>
+
+  <section class="panel wide">
+    <h2>预留比例对比 <span class="hint">同一负载不同页内预留下的最终大小</span></h2>
+    <div id="fillcompare" class="chart"></div>
+  </section>
+
+  <section class="panel">
+    <h2>更新延迟分布 <span class="hint">前台更新，含后台整理期间</span></h2>
+    <div id="latency" class="chart"></div>
+    <div id="latencystats" class="latstats"></div>
+  </section>
+
+  <section class="panel">
+    <h2>整理记录</h2>
+    <div id="compactions" class="compactions"></div>
+  </section>
+
+  <section class="panel">
+    <h2>长期报表</h2>
+    <div id="report" class="report"></div>
+    <h3>调度优先级</h3>
+    <div id="scheduler" class="sched"></div>
+  </section>
+</main>
+
+<footer>
+  <span>页面大小 8 KiB · 固定随机种子 20261127 · 数据每 800ms 刷新</span>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
